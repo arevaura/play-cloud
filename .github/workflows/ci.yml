@@ -1,0 +1,44 @@
+name: Python Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      n:
+        description: 'Fibonacci number to calculate recursively'
+        required: true
+        type: number
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      FIB_N: ${{ github.event.inputs.n }}
+
+    steps:
+    - uses: actions/checkout@v5
+    
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Run unit tests
+      run: |
+        python -m unittest discover -s tests -v
+    
+    - name: Run recursive Fibonacci with input n
+      if: ${{ github.event_name == 'workflow_dispatch' }}
+      env:
+        FIB_N: ${{ github.event.inputs.n }}
+      run: |
+        echo "Running Fibonacci calculation for n=$FIB_N"
+        python scripts/run_fib.py
+    
